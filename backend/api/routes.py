@@ -23,7 +23,8 @@ from backend.storage import (
     save_upload,
     validate_epub,
 )
-from backend.worker import background_convert, create_job, get_job
+from backend.job_store import get_job, create_job, delete_job_record
+from backend.worker import background_convert
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -168,7 +169,7 @@ async def delete_job(job_id: str) -> None:
         raise HTTPException(status_code=404, detail=f"Job '{job_id}' not found")
 
     # Revoke Celery task if still running
-    from backend.worker import celery_app, _job_store
+    from backend.worker import celery_app
     celery_app.control.revoke(job_id, terminate=True, signal="SIGKILL")
 
     # Remove temp files
@@ -178,5 +179,5 @@ async def delete_job(job_id: str) -> None:
             shutil.rmtree(job_dir, ignore_errors=True)
 
     # Remove from job store
-    _job_store.pop(job_id, None)
+    delete_job_record(job_id)
     logger.info("Deleted job %s", job_id)

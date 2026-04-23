@@ -40,41 +40,10 @@ celery_app.conf.update(
 
 
 # ---------------------------------------------------------------------------
-# In-memory job store (dev mode — replace with Redis hash in production)
+# Job store
 # ---------------------------------------------------------------------------
 
-# job_id → dict with status, progress, result metadata
-_job_store: dict[str, dict] = {}
-
-
-def get_job(job_id: str) -> dict | None:
-    return _job_store.get(job_id)
-
-
-def create_job(job_id: str, filename: str) -> dict:
-    now = datetime.now(timezone.utc)
-    record = {
-        "job_id": job_id,
-        "filename": filename,
-        "status": "pending",
-        "progress": 0,
-        "message": "Queued",
-        "created_at": now.isoformat(),
-        "updated_at": now.isoformat(),
-        "download_url": None,
-        "chapter_count": None,
-        "image_count": None,
-        "title": None,
-        "author": None,
-    }
-    _job_store[job_id] = record
-    return record
-
-
-def _update_job(job_id: str, **kwargs) -> None:
-    if job_id in _job_store:
-        _job_store[job_id].update(kwargs)
-        _job_store[job_id]["updated_at"] = datetime.now(timezone.utc).isoformat()
+from backend.job_store import get_job, create_job, update_job as _update_job
 
 
 # ---------------------------------------------------------------------------
@@ -132,7 +101,7 @@ def background_convert(self, job_id: str, epub_path: str) -> dict:
             "Job %s done — %d chapters, %d images → %s",
             job_id, result.chapter_count, result.image_count, out_path,
         )
-        return _job_store[job_id]
+        return get_job(job_id)
 
     except Exception as exc:
         logger.exception("Job %s failed: %s", job_id, exc)
