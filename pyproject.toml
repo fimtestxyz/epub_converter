@@ -1,0 +1,21 @@
+[project]
+name = "epub-converter"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "aiofiles>=25.1.0",
+    "bs4>=0.0.2",
+    "celery>=5.6.3",
+    "ebooklib>=0.20",
+    "fastapi>=0.136.0",
+    "markdownify>=1.2.2",
+    "pandoc>=2.4",
+    "pydantic>=2.13.3",
+    "pytest>=9.0.3",
+    "python-magic>=0.4.27",
+    "python-multipart>=0.0.26",
+    "redis>=7.4.0",
+    "uvicorn[standard]>=0.45.0",
+]
